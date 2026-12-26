@@ -1,3 +1,4 @@
+import {interactionAdmin} from "./permissions.mjs";
 import {SlashCommandBuilder,PermissionFlagsBits as P,ChannelType as C} from 'discord.js';
 export function installReset(commands){
  const running=new Set();
@@ -5,7 +6,7 @@ export function installReset(commands){
  return async i=>{
  if(!i.isChatInputCommand()||i.commandName!=='server'||i.options.getSubcommand()!=='reset')return false;
  const g=i.guild;
- if(i.user.id!==g.ownerId||i.options.getString('confirm')!=='RESET'){await i.reply({content:'Server owner only. Type RESET in the confirm option. This permanently deletes channel history and removable roles.',ephemeral:true});return true;}
+ if(!interactionAdmin(i)||i.options.getString('confirm')!=='RESET'){await i.reply({content:'Administrator permission required. Type RESET in the confirm option. This permanently deletes channel history and removable roles.',ephemeral:true});return true;}
  if(running.has(g.id)){await i.reply({content:'A reset is already running.',ephemeral:true});return true;}
  running.add(g.id);
  try{
@@ -15,7 +16,7 @@ export function installReset(commands){
  const channels=[...(await g.channels.fetch()).values()].filter(Boolean);
  const roles=[...(await g.roles.fetch()).values()].filter(r=>r.id!==g.id);
  const removable=roles.filter(r=>!r.managed&&r.editable&&!me.roles.cache.has(r.id));
- const reason=`Star Guard reset requested by server owner ${i.user.id}`;
+ const reason=`Star Guard reset requested by server administrator ${i.user.id}`;
  let deletedChannels=0,deletedRoles=0,failed=0;
  // Keep the invocation channel until last so progress can be reported.
  const ordered=channels.sort((a,b)=>Number(a.id===i.channelId)-Number(b.id===i.channelId)||Number(a.type===C.GuildCategory)-Number(b.type===C.GuildCategory));

@@ -1,3 +1,4 @@
+import {guildAdmin} from "./permissions.mjs";
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const policyDefaults={spamCount:6,spamWindow:5,mentionLimit:5,spamTimeout:5,blockInvites:true,raidCount:8,raidWindow:10};
 export const auditKinds=["ChannelCreate","ChannelDelete","RoleCreate","RoleDelete","RoleUpdate","MemberBanAdd","MemberKick","ChannelOverwriteUpdate","ChannelOverwriteCreate","ChannelOverwriteDelete","MemberRoleUpdate","WebhookCreate","WebhookUpdate","WebhookDelete","GuildUpdate","BotAdd"];
@@ -11,7 +12,7 @@ export function parsePolicy(g,form){const p=Object.fromEntries(Object.entries(po
 export function parseSecurity(g,form){return {enabled:form.has('enabled'),age:num(form,'age',0,365),threshold:num(form,'threshold',2,20),users:ids(form,'users'),roles:ids(form,'roles'),bots:ids(form,'bots'),log:channel(g,form,'log'),autoSnapshot:form.has('autoSnapshot'),auditRules:Object.fromEntries(auditKinds.filter(k=>form.has('audit_'+k)&&form.get('audit_'+k)!=='').map(k=>[k,num(form,'audit_'+k,0,20)]))};}
 export async function settingsAction({g,db,form,s}){
  const action=form.get('action');if(!['policy-settings','security-settings'].includes(action))return false;
- if(s.user.id!==g.ownerId)throw Error('Owner only');
+ if(!await guildAdmin(g,s.user.id))throw Error('Administrator permission required');
  if(action==='policy-settings'){const policy=parsePolicy(g,form);await db.query('INSERT INTO guilds(id,config) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET config=guilds.config || EXCLUDED.config',[g.id,{policy}]);}
  else {const security=parseSecurity(g,form);await db.query('INSERT INTO sg_security(guild,config) VALUES($1,$2) ON CONFLICT(guild) DO UPDATE SET config=sg_security.config || EXCLUDED.config',[g.id,security]);}
  await db.query('INSERT INTO cases(guild,target,actor,action,reason) VALUES($1,$2,$3,$4,$5)',[g.id,g.id,s.user.id,action,'Dashboard settings updated']);return true;
