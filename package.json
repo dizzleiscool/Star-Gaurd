@@ -1,10 +1,11 @@
 {
   "name": "star-guard",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.3",
   "type": "module",
   "scripts": {
     "start": "node index.mjs",
-    "check": "node --check index.mjs && node --check dashboard.mjs && node --check support.mjs && node --check security.mjs && node --check workspace.mjs && node --check expansion.mjs && node --check management.mjs && node --check templates.mjs && node --check reset.mjs"
+    "check": "node --check dashboard-settings.mjs && node --check dashboard-settings.test.mjs && node --check dashboard-ui.mjs && node --check dashboard.mjs && node --check expansion.mjs && node --check index.mjs && node --check management.mjs && node --check moderation-plus.mjs && node --check plus-automod.mjs && node --check plus-config.mjs && node --check plus-config.test.mjs && node --check plus-dashboard.mjs && node --check reset.mjs && node --check security.mjs && node --check support.mjs && node --check templates.mjs && node --check workspace.mjs",
+    "test": "node --test *.test.mjs"
   },
   "engines": {
     "node": ">=22"

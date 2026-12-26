@@ -28,3 +28,28 @@ Use /ticketsetup channel support to post a panel. /role move role position chang
 
 ### Server reset
 `/server reset confirm:RESET` permanently deletes channels, categories and removable roles. Only the server owner can run it. Star Guard needs Administrator and a high role. Discord-managed roles, @everyone, roles assigned to Star Guard and roles above its hierarchy remain. Discord may reject deletion of protected community channels. Existing dashboard/database records are retained; reconfigure integrations after reset. Test in a disposable server first.
+
+## Dashboard update (2.0.0-beta.2)
+- Responsive dark/light dashboard, dedicated navigation, server overview, protection status, recent moderation, empty states, and save feedback.
+- AutoMod & raid rules: configurable spam count/window/timeout, mention limit, invite filter, raid join threshold/window, AutoMod and raid/audit log destinations. Unconfigured guilds retain the existing defaults. AutoMod and security monitoring must be enabled for their respective rules to run.
+- Advanced security: enable quarantine/anti-nuke monitoring, configure minimum account age, audit action threshold, incident log destination, trusted users/roles and approved bots. The dashboard uses the same database configuration as /protection.
+- Existing OAuth login, owner-only access, origin and CSRF checks, role/channel tools, ticket tools, backups and /server reset remain available.
+- No new Railway variables or database migrations are required beyond the existing configuration. Redeploy using the existing DATABASE_URL and Discord OAuth variables.
+- Run npm run check and npm test locally. Live Discord and PostgreSQL integration still requires testing on a staging server.
+
+## Moderation expansion — 2.0.0-beta.3
+Dashboard URL: https://star-gaurd-production.up.railway.app (default, override with DASHBOARD_URL).
+Register this exact Discord OAuth redirect: https://star-gaurd-production.up.railway.app/callback.
+The new /dashboard command returns the current guild's dashboard and member appeal portal. Owner management is separate from member access: members and banned users can sign in to review only their own cases and submit appeals. OAuth remains required.
+Optional Railway variable STAR_GUARD_DEV_IDS is a comma-separated list of developer user IDs. Leave blank to disable developer commands. /dev settings is opt-in by the server owner and only controls diagnostic assistance. /dev premium stores an entitlement marker (not a billing system). /dev blacklist accepts a server ID, not a user ID. Maintenance and blacklist gate slash commands, not background security.
+New commands: /softban, /tempban, /jail, /unjail, /nickname, /lock, /unlock, /note, /memberprofile, /case view, /case edit, /case revoke, /appealcase, /reviewappeal, /staffapproval, /dashboard and /dev stats|diagnostics|servers|maintenance|blacklist|premium|settings. Existing /slowmode, /staff, /protection, /panic, /server reset and other commands remain.
+- Tempbans persist and expire only if the current ban reason still matches the recorded ban marker. Softban deletes up to one day of recent messages.
+- Jail removes manageable roles and uses a restricted role; unmanageable roles or explicit member permission overrides may bypass channel restrictions. Unjail will not restore administrator roles; review those manually. Existing or newly created channels and partial Discord failures require staff review.
+- Lock restores saved @everyone permission bits; explicit role/member allows can bypass it.
+- Case revocation and approved appeals mark case records revoked. Temporary bans can be reversed automatically when a matching active ban is verified. Other sanctions must be reviewed/reversed manually to avoid undoing newer unrelated punishments.
+- Custom AutoMod rule thresholds are per violation type, with a configurable rolling history period. Set delete/warn/timeout/kick/ban per rule. The selected rule replaces legacy automatic timeout/escalation for that filter. Duplicate detection, domain/invite allowlists, blocked domains/extensions, channel/role exemptions, nickname filtering and log destinations are editable.
+- Advanced security has independent audit-event thresholds (0 disables; blank inherits global). Optional daily structural snapshots supplement /protection snapshot and restore. Snapshots do not recover deleted messages or arbitrary member-role assignments. No automatic rollback of destructive actions.
+- Staff activity quota and serious-action approval supported; existing staff applications, strikes, hierarchy, promotions and leave features remain. Configured staff roles gate notes/profiles in addition to Discord moderation permissions.
+- Logs store message IDs and event metadata, not deleted/edited message content. Configure a private log channel for each category. Case export is owner-only. Member search is ID-based. Recent activity is shown on page load; no streaming analytics.
+- Database schema is upgraded at startup through additive CREATE/ALTER statements; keep existing DATABASE_URL. Back up your DB and test in a disposable guild before production deployment.
+- Verification: npm run check and npm test. Runtime dependency installation and live Discord/PostgreSQL/OAuth were not available in the build environment.
