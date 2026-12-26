@@ -56,3 +56,19 @@ New commands: /softban, /tempban, /jail, /unjail, /nickname, /lock, /unlock, /no
 
 ## 2.0.0-beta.4 — Administrator access
 All server-management slash commands now allow the server owner or a member with Discord Administrator permission, including /server reset (RESET confirmation still required), templates, SMP setup, protection, backups, case editing, appeal review, staff approvals and ticket tools. The dashboard grants management access only to verified current administrators. Normal member commands and existing narrower moderation permissions are retained. /dev remains restricted to configured global developer IDs. Discord moderation hierarchy and bot permissions still apply. Giving Administrator permission grants powerful and destructive bot access; assign it only to trusted staff.
+
+## 2.0.0-beta.5 — Standalone SMP applications
+
+This system is independent of /smp action:setup. It does not recreate or change your existing server layout, roles, or legacy application panels.
+
+1. Create or identify your existing SMP Member role and rules channel. Star Guard's role must be above the SMP Member role; the member role must not have dangerous administrative permissions. Applicants must already be able to view and read the rules channel.
+2. Run `/apply setup smp_member:@SMP Member rules:#rules staff:@Application Staff` as a server Administrator. Add up to seven additional staff roles with staff_2 through staff_8, and optionally provide custom application requirements using requirements.
+3. Star Guard creates its own APPLICATIONS category, #application-requirements, #apply, and a private APPLICATION REVIEW category. It posts a requirements message and a three-option application panel. Re-running setup updates the bot-created resources; it does not modify unrelated server channels.
+4. Video (50%), streamer (45%), and written (5%) applications have different five-question forms. The chance percentages are advertised selection chances, not a random acceptance algorithm. Staff make all decisions.
+5. Submission creates one private application ticket per applicant, with their completed answers. The applicant can read but cannot chat initially. Only the configured staff roles can use the review buttons; Discord server owners and Administrator roles inherently bypass channel visibility restrictions.
+6. Staff can Deny (mandatory written reason sent by DM, ticket closed) or Interview (applicant ping, texting enabled). If DMs are disabled, /apply status shows the denial and reason.
+7. During interview, staff can Deny or Accept. Accept pings the applicant and posts a rules-acknowledgment button; it does NOT grant the member role yet. Only the applicant can acknowledge, and they must be able to read the linked rules. Acknowledgment grants the configured SMP Member role and closes the application channel.
+8. /apply status shows the applicant's latest decision. /apply repair id:<ID> lets configured application staff recover missing controls or interrupted tickets. Setup changes are blocked while active tickets remain; deleted tickets can be detected and marked failed on setup.
+9. Application statuses persist across restarts in PostgreSQL; the dashboard Applications list also shows the new records. Previously existing SMP application features are unchanged.
+
+No new environment variables are required. The new database tables/index are created on startup. Existing data is retained. Test on a staging server: Discord API permissions and message/role behavior have not been live-tested. Server administrators can always see private Discord channels; the bot does not circumvent Discord's permission model.

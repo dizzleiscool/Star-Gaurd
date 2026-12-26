@@ -1,10 +1,10 @@
 {
   "name": "star-guard",
-  "version": "2.0.0-beta.4",
+  "version": "2.0.0-beta.5",
   "type": "module",
   "scripts": {
     "start": "node index.mjs",
-    "check": "node --check dashboard-settings.mjs && node --check dashboard-settings.test.mjs && node --check dashboard-ui.mjs && node --check dashboard.mjs && node --check expansion.mjs && node --check index.mjs && node --check management.mjs && node --check moderation-plus.mjs && node --check permissions.mjs && node --check permissions.test.mjs && node --check plus-automod.mjs && node --check plus-config.mjs && node --check plus-config.test.mjs && node --check plus-dashboard.mjs && node --check reset.mjs && node --check security.mjs && node --check support.mjs && node --check templates.mjs && node --check workspace.mjs",
+    "check": "node --check application-flow.mjs && node --check application-flow.test.mjs && node --check applications-plus.mjs && node --check dashboard-settings.mjs && node --check dashboard-settings.test.mjs && node --check dashboard-ui.mjs && node --check dashboard.mjs && node --check expansion.mjs && node --check index.mjs && node --check management.mjs && node --check moderation-plus.mjs && node --check permissions.mjs && node --check permissions.test.mjs && node --check plus-automod.mjs && node --check plus-config.mjs && node --check plus-config.test.mjs && node --check plus-dashboard.mjs && node --check reset.mjs && node --check security.mjs && node --check support.mjs && node --check templates.mjs && node --check workspace.mjs",
     "test": "node --test *.test.mjs"
   },
   "engines": {
